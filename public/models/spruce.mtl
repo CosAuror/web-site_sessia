@@ -1,0 +1,8 @@
+newmtl blinn1SG
+illum 2
+Kd 1.00 1.00 1.00
+Ka 0.20 0.20 0.20
+Ks 0.15 0.15 0.15
+Ns 10.00
+d 1.00
+map_Kd spruce_texturing_elka_BaseColor.png

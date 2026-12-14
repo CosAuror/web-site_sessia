@@ -1,0 +1,34 @@
+# Зависимости (устанавливаются заново через npm install на Vercel)
+node_modules
+
+# Папки готовой сборки (Vercel сам соберёт их при деплое)
+dist
+dist-ssr
+
+# Кэш и временные файлы Vite / сборщиков
+.vite
+*.local
+*.tsbuildinfo
+
+# Логи
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Файлы с секретами и локальными переменными окружения
+.env
+.env.local
+.env.*.local
+
+# Папка Vercel (создаётся при локальном запуске Vercel CLI)
+.vercel
+
+# Системные файлы Windows / macOS и настройки редакторов
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea
