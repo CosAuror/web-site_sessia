@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { Gift, Sparkles, Volume2 } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Gift, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { WishCard } from '../components/ui/WishCard';
 import { WishBuilder } from '../components/ui/WishBuilder';
 import { mockWishes } from '../data/mockWishes';
@@ -13,12 +13,6 @@ const ChristmasScene = lazy(() =>
 );
 
 const DEFAULT_SHAPES: OrnamentShape[] = ['sphere', 'star', 'icicle'];
-
-// Настройки смещений (при необходимости скорректируйте значения под масштаб сцены):
-// Смещение звезды в сторону (~2 см в усл. ед. сцены)
-export const STAR_SIDE_OFFSET_X = 0.02;
-// Смещение игрушек и гирлянды к центру ёлки (~4 см в усл. ед. сцены)
-export const INWARD_TO_CENTER_OFFSET = 0.04;
 
 function loadWishes(): Wish[] {
   const styledMocks = mockWishes.map((wish, index) => ({
@@ -40,6 +34,38 @@ export default function App() {
   const [selectedWish, setSelectedWish] = useState<Wish | null>(null);
   const [builderOpen, setBuilderOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    const audio = new Audio('/audio/let-it-snow.mp3');
+    audio.loop = true;
+    audio.volume = 0.35;
+    audio.preload = 'auto';
+    audioRef.current = audio;
+
+    return () => {
+      audio.pause();
+      audioRef.current = null;
+    };
+  }, []);
+
+  const toggleSound = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (soundEnabled) {
+      audio.pause();
+      setSoundEnabled(false);
+    } else {
+      try {
+        await audio.play();
+        setSoundEnabled(true);
+      } catch (error) {
+        console.error('Не удалось воспроизвести аудио:', error);
+        setSoundEnabled(false);
+      }
+    }
+  };
 
   useEffect(() => {
     const created = wishes.filter((w) => !mockWishes.some((m) => m.id === w.id));
@@ -74,11 +100,11 @@ export default function App() {
           <p className="mt-1 text-xs tracking-widest text-white/55">A LITTLE MAGIC FOR EVERYONE</p>
         </div>
         <button
-          onClick={() => setSoundEnabled((v) => !v)}
+          onClick={toggleSound}
           aria-pressed={soundEnabled}
           className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/15 bg-slate-900/40 px-4 py-3 text-sm backdrop-blur-xl transition hover:bg-white/20"
         >
-          <Volume2 size={17} />
+          {soundEnabled ? <Volume2 size={17} className="text-amber-300" /> : <VolumeX size={17} />}
           <span className="hidden sm:inline">{soundEnabled ? 'Звук включён' : 'Звук выключен'}</span>
         </button>
       </header>
